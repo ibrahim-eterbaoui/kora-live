@@ -446,7 +446,8 @@ table.standings td.pts{font-weight:700;color:var(--txt)}
 @media(min-width:720px){
   body{font-size:15.5px}
   main{padding:18px 18px 70px}
-  .match-inner{grid-template-columns:1fr 66px}
+  .match-inner{grid-template-columns:1fr 66px;max-width:620px;margin-inline:auto}
+  .teams{max-width:420px}
   .score-card{padding:22px 20px}
   .score-side img{width:62px;height:62px}
   .score-mid .big{font-size:36px}
