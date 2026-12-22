@@ -436,6 +436,7 @@ table.standings td.team .inner{display:flex;align-items:center;gap:8px;min-width
 table.standings td.team img{width:18px;height:18px;object-fit:contain;flex:0 0 18px}
 table.standings td.team span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 table.standings td.pts{font-weight:700;color:var(--txt)}
+table.standings td.diff{direction:ltr}
 .rank{width:30px;color:var(--muted)}
 .rank b{color:var(--txt)}
 .zone{display:inline-block;width:3px;height:16px;border-radius:2px;margin-inline-end:6px;vertical-align:-3px}
