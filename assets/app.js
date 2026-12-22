@@ -124,7 +124,8 @@
     function teamRow(team, name, score, isLoser) {
       return K.el('div', { class: 'team' + (isLoser ? ' loser' : '') }, [
         K.logoFor(team),
-        K.el('span', { class: 'nm', dir: 'auto', title: name, text: name })
+        K.el('span', { class: 'nm', dir: 'auto', title: name, text: name }),
+        K.el('span', { class: 'sc', text: showScore ? (score !== '' ? score : '0') : '–' })
       ]);
     }
 
@@ -132,22 +133,16 @@
     var awayWinner = away && away.winner === true;
     var finished = st.state === 'post';
 
-    var scores = K.el('div', { class: 'scores' }, [
-      K.el('span', { text: showScore ? (hs !== '' ? hs : '0') : '–' }),
-      K.el('span', { text: showScore ? (as !== '' ? as : '0') : '–' })
-    ]);
-
     var row = K.el('a', {
       class: 'match' + (st.live ? ' is-live' : ''),
       href: 'match.html?league=' + encodeURIComponent(item.slug) + '&id=' + encodeURIComponent(ev.id)
     }, [
       K.el('div', { class: 'match-inner' }, [
-        timeCell,
         K.el('div', { class: 'teams' }, [
           teamRow(home, homeName, hs, finished && awayWinner && !homeWinner),
           teamRow(away, awayName, as, finished && homeWinner && !awayWinner)
         ]),
-        scores
+        timeCell
       ])
     ]);
     return row;
