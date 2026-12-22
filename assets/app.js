@@ -125,7 +125,7 @@
       return K.el('div', { class: 'team' + (isLoser ? ' loser' : '') }, [
         K.logoFor(team),
         K.el('span', { class: 'nm', dir: 'auto', title: name, text: name }),
-        K.el('span', { class: 'sc', text: showScore ? (score !== '' ? score : '0') : '–' })
+        K.el('span', { class: 'sc', text: showScore ? (score !== '' ? score : '0') : '' })
       ]);
     }
 
