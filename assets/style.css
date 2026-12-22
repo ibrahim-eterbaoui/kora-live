@@ -443,6 +443,15 @@ table.standings td.pts{font-weight:700;color:var(--txt)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:5px}
 .two-col{display:grid;grid-template-columns:1fr;gap:12px}
 
+@media(max-width:520px){
+  table.standings{min-width:0;font-size:12.5px}
+  table.standings th,table.standings td{padding:8px 3px}
+  table.standings .gf,table.standings .ga{display:none}
+  table.standings td.team{padding-inline-start:6px}
+  table.standings td.team img{width:16px;height:16px;flex:0 0 16px}
+  table.standings td.team .inner{gap:5px}
+}
+
 @media(min-width:720px){
   body{font-size:15.5px}
   main{padding:18px 18px 70px}

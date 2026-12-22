@@ -68,8 +68,8 @@
         K.el('th', { text: 'ف' }),
         K.el('th', { text: 'ت' }),
         K.el('th', { text: 'خ' }),
-        K.el('th', { text: 'له' }),
-        K.el('th', { text: 'عليه' }),
+        K.el('th', { class: 'gf', text: 'له' }),
+        K.el('th', { class: 'ga', text: 'عليه' }),
         K.el('th', { text: 'الفارق' }),
         K.el('th', { text: 'نقاط' })
       ])
@@ -95,8 +95,8 @@
         K.el('td', { text: statOf(e, 'wins') }),
         K.el('td', { text: statOf(e, 'ties') }),
         K.el('td', { text: statOf(e, 'losses') }),
-        K.el('td', { text: statOf(e, 'pointsFor') }),
-        K.el('td', { text: statOf(e, 'pointsAgainst') }),
+        K.el('td', { class: 'gf', text: statOf(e, 'pointsFor') }),
+        K.el('td', { class: 'ga', text: statOf(e, 'pointsAgainst') }),
         K.el('td', { text: diff !== '' && +diff > 0 ? '+' + diff : diff }),
         K.el('td', { class: 'pts', text: statOf(e, 'points') })
       ]));
