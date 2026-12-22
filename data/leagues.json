@@ -1,0 +1,247 @@
+[
+ {
+  "slug": "eng.1",
+  "ar": "الدوري الإنجليزي الممتاز",
+  "en": "English Premier League",
+  "country": "England",
+  "prio": 0
+ },
+ {
+  "slug": "esp.1",
+  "ar": "الدوري الإسباني",
+  "en": "Spanish LALIGA",
+  "country": "Spain",
+  "prio": 1
+ },
+ {
+  "slug": "ger.1",
+  "ar": "الدوري الألماني",
+  "en": "German Bundesliga",
+  "country": "Germany",
+  "prio": 2
+ },
+ {
+  "slug": "ita.1",
+  "ar": "الدوري الإيطالي",
+  "en": "Italian Serie A",
+  "country": "Italy",
+  "prio": 3
+ },
+ {
+  "slug": "fra.1",
+  "ar": "الدوري الفرنسي",
+  "en": "French Ligue 1",
+  "country": "France",
+  "prio": 4
+ },
+ {
+  "slug": "ned.1",
+  "ar": "الدوري الهولندي",
+  "en": "Dutch Eredivisie",
+  "country": "Netherlands",
+  "prio": 5
+ },
+ {
+  "slug": "por.1",
+  "ar": "الدوري البرتغالي",
+  "en": "Portuguese Primeira Liga",
+  "country": "Portugal",
+  "prio": 6
+ },
+ {
+  "slug": "tur.1",
+  "ar": "الدوري التركي",
+  "en": "Turkish Super Lig",
+  "country": "Turkey",
+  "prio": 7
+ },
+ {
+  "slug": "bel.1",
+  "ar": "الدوري البلجيكي",
+  "en": "Belgian Pro League",
+  "country": "Belgium",
+  "prio": 8
+ },
+ {
+  "slug": "sco.1",
+  "ar": "الدوري الاسكتلندي",
+  "en": "Scottish Premiership",
+  "country": "Scotland",
+  "prio": 9
+ },
+ {
+  "slug": "aut.1",
+  "ar": "الدوري النمساوي",
+  "en": "Austrian Bundesliga",
+  "country": "Austria",
+  "prio": 10
+ },
+ {
+  "slug": "ksa.1",
+  "ar": "الدوري السعودي للمحترفين",
+  "en": "Saudi Pro League",
+  "country": "Saudi Arabia",
+  "prio": 11
+ },
+ {
+  "slug": "usa.1",
+  "ar": "الدوري الأمريكي",
+  "en": "MLS",
+  "country": "United States",
+  "prio": 12
+ },
+ {
+  "slug": "mex.1",
+  "ar": "الدوري المكسيكي",
+  "en": "Mexican Liga BBVA MX",
+  "country": "Mexico",
+  "prio": 13
+ },
+ {
+  "slug": "bra.1",
+  "ar": "الدوري البرازيلي",
+  "en": "Brazilian Serie A",
+  "country": "Brazil",
+  "prio": 14
+ },
+ {
+  "slug": "arg.1",
+  "ar": "الدوري الأرجنتيني",
+  "en": "Argentine Liga Profesional de Fútbol",
+  "country": "Argentina",
+  "prio": 15
+ },
+ {
+  "slug": "jpn.1",
+  "ar": "الدوري الياباني",
+  "en": "Japanese J.League",
+  "country": "Japan",
+  "prio": 16
+ },
+ {
+  "slug": "eng.2",
+  "ar": "دوري البطولة الإنجليزية",
+  "en": "English League Championship",
+  "country": "England",
+  "prio": 17
+ },
+ {
+  "slug": "esp.2",
+  "ar": "دوري الدرجة الثانية الإسباني",
+  "en": "Spanish LALIGA 2",
+  "country": "Spain",
+  "prio": 18
+ },
+ {
+  "slug": "eng.3",
+  "ar": "الدوري الإنجليزي — الدرجة الأولى",
+  "en": "English League One",
+  "country": "England",
+  "prio": 19
+ },
+ {
+  "slug": "eng.4",
+  "ar": "الدوري الإنجليزي — الدرجة الثانية",
+  "en": "English League Two",
+  "country": "England",
+  "prio": 20
+ },
+ {
+  "slug": "eng.5",
+  "ar": "الدوري الوطني الإنجليزي",
+  "en": "English National League",
+  "country": "England",
+  "prio": 21
+ },
+ {
+  "slug": "eng.fa",
+  "ar": "كأس الاتحاد الإنجليزي",
+  "en": "English FA Cup",
+  "country": "England",
+  "prio": 22
+ },
+ {
+  "slug": "eng.league_cup",
+  "ar": "كأس الرابطة الإنجليزية",
+  "en": "English Carabao Cup",
+  "country": "England",
+  "prio": 23
+ },
+ {
+  "slug": "eng.trophy",
+  "ar": "كأس دوري كرة القدم الإنجليزية",
+  "en": "English EFL Trophy",
+  "country": "England",
+  "prio": 24
+ },
+ {
+  "slug": "esp.copa_del_rey",
+  "ar": "كأس ملك إسبانيا",
+  "en": "Spanish Copa del Rey",
+  "country": "Spain",
+  "prio": 25
+ },
+ {
+  "slug": "esp.super_cup",
+  "ar": "كأس السوبر الإسباني",
+  "en": "Spanish Supercopa",
+  "country": "Spain",
+  "prio": 26
+ },
+ {
+  "slug": "esp.joan_gamper",
+  "ar": "كأس خوان غامبر",
+  "en": "Trofeo Joan Gamper",
+  "country": "Spain",
+  "prio": 27
+ },
+ {
+  "slug": "eng.charity",
+  "ar": "الدرع الخيرية الإنجليزية",
+  "en": "English FA Community Shield",
+  "country": "England",
+  "prio": 28
+ },
+ {
+  "slug": "eng.asia_trophy",
+  "ar": "كأس آسيا للأندية الإنجليزية",
+  "en": "Premier League Asia Trophy",
+  "country": "England",
+  "prio": 29
+ },
+ {
+  "slug": "eng.w.1",
+  "ar": "الدوري الإنجليزي للسيدات",
+  "en": "English Women's Super League",
+  "country": "England",
+  "prio": 30
+ },
+ {
+  "slug": "eng.w.fa",
+  "ar": "كأس الاتحاد الإنجليزي للسيدات",
+  "en": "English Women's FA Cup",
+  "country": "England",
+  "prio": 31
+ },
+ {
+  "slug": "eng.w.charity",
+  "ar": "الدرع الخيرية للسيدات",
+  "en": "English Women's FA Community Shield",
+  "country": "England",
+  "prio": 32
+ },
+ {
+  "slug": "esp.w.1",
+  "ar": "الدوري الإسباني للسيدات",
+  "en": "Spanish Liga F",
+  "country": "Spain",
+  "prio": 33
+ },
+ {
+  "slug": "esp.copa_de_la_reina",
+  "ar": "كأس الملكة الإسباني",
+  "en": "Spanish Copa de la Reina",
+  "country": "Spain",
+  "prio": 34
+ }
+]

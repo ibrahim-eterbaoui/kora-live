@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جداول الترتيب — كورة لايف</title>
+<meta name="description" content="جداول ترتيب الدوريات: إنجلترا، إسبانيا، ألمانيا، إيطاليا، فرنسا، البرتغال، تركيا، السعودية وغيرها.">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand-row" style="padding-bottom:12px">
+      <a class="brand" href="./">
+        <span class="ball">⚽</span>
+        كورة لايف
+        <small>نتائج مباشرة</small>
+      </a>
+      <div class="header-actions">
+        <a class="icon-btn" href="./">المباريات</a>
+        <button class="icon-btn" id="refresh" type="button" aria-label="تحديث">تحديث</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="page-head">
+    <h1 class="page-title">جدول الترتيب</h1>
+    <span class="page-sub" id="updated"></span>
+  </div>
+  <select class="league-select" id="leagueSelect" aria-label="اختر المنافسة"></select>
+  <div id="content">
+    <div class="skeleton"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div>الترتيب حسب مزوّد البيانات، وقد يتأخر قليلاً بعد نهاية الجولة.</div>
+</footer>
+
+<script src="assets/common.js"></script>
+<script src="assets/standings.js"></script>
+</body>
+</html>

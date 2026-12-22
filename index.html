@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كورة لايف — نتائج مباريات كرة القدم مباشرة</title>
+<meta name="description" content="نتائج مباريات كرة القدم مباشرة: الدوريات الأوروبية والعربية والأمريكية، الأهداف والبطاقات وجداول الترتيب، بتوقيت جهازك.">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand-row">
+      <a class="brand" href="./">
+        <span class="ball">⚽</span>
+        كورة لايف
+        <small>نتائج مباشرة</small>
+      </a>
+      <div class="header-actions">
+        <a class="icon-btn" href="standings.html">الترتيب</a>
+        <button class="icon-btn" id="refresh" type="button" aria-label="تحديث النتائج">تحديث</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="تصفية المباريات">
+      <button class="tab" role="tab" data-tab="live" aria-selected="false">مباشر <span class="count" data-count="live"></span></button>
+      <button class="tab" role="tab" data-tab="today" aria-selected="true">اليوم <span class="count" data-count="today"></span></button>
+      <button class="tab" role="tab" data-tab="upcoming" aria-selected="false">القادم</button>
+      <button class="tab" role="tab" data-tab="results" aria-selected="false">النتائج</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="page-head">
+    <h1 class="page-title" id="viewTitle">مباريات اليوم</h1>
+    <span class="page-sub" id="updated"></span>
+  </div>
+  <div id="content" aria-live="polite">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div>الأوقات معروضة بتوقيت جهازك. النتائج تُحدَّث تلقائياً كل ٣٠ ثانية للمباريات الجارية.</div>
+  <div><a href="standings.html">جداول الترتيب</a></div>
+</footer>
+
+<script src="assets/common.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
