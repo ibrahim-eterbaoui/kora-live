@@ -249,7 +249,7 @@
       } else {
         frag.appendChild(emptyBox(
           'لا توجد مباريات مباشرة الآن',
-          'ما كاين حتى ماتش كيلعب دابا. شوف المباريات القادمة ولا نتائج اليوم.',
+          'لا توجد مباريات تُلعب الآن. اطّلع على المباريات القادمة أو نتائج اليوم.',
           'المباريات القادمة', 'upcoming'
         ));
         var nx = nextUpcoming(6);
@@ -266,8 +266,8 @@
         }
       } else {
         frag.appendChild(emptyBox(
-          'ما كايناش مباريات اليوم',
-          'ما عندناش أي مباراة مبرمجة اليوم ' + K.fmtDay(new Date()) + '. هذي أقرب المباريات.',
+          'لا توجد مباريات اليوم',
+          'لا توجد أي مباراة مبرمجة اليوم ' + K.fmtDay(new Date()) + '. هذه أقرب المباريات.',
           'كل المباريات القادمة', 'upcoming'
         ));
         var nx2 = nextUpcoming(8);
@@ -276,12 +276,12 @@
     } else if (tab === 'upcoming') {
       titleEl.textContent = 'المباريات القادمة';
       if (upcoming.length) frag.appendChild(byDayThenLeague(upcoming));
-      else frag.appendChild(emptyBox('ما كايناش مباريات قادمة', 'ما لقيناش مباريات مبرمجة في الأيام العشرة الجاية.', 'مباريات اليوم', 'today'));
+      else frag.appendChild(emptyBox('لا توجد مباريات قادمة', 'لم نجد مباريات مبرمجة في الأيام العشرة المقبلة.', 'مباريات اليوم', 'today'));
     } else {
       titleEl.textContent = 'النتائج';
       if (results.length) {
         frag.appendChild(byDayThenLeague(results, { dayOrder: 'desc' }));
-      } else frag.appendChild(emptyBox('ما كايناش نتائج حديثة', 'ما لقيناش نتائج في الأيام الأخيرة.', 'المباريات القادمة', 'upcoming'));
+      } else frag.appendChild(emptyBox('لا توجد نتائج حديثة', 'لم نجد نتائج في الأيام الأخيرة.', 'المباريات القادمة', 'upcoming'));
     }
 
     content.innerHTML = '';
@@ -359,6 +359,6 @@
     return refreshAll(false);
   }).catch(function () {
     content.innerHTML = '';
-    content.appendChild(emptyBox('ما قدرناش نجيبو البيانات', 'تحقق من اتصالك بالإنترنت وحاول تعاود التحديث.'));
+    content.appendChild(emptyBox('تعذّر جلب البيانات', 'تحقق من اتصالك بالإنترنت ثم أعد المحاولة.'));
   });
 })();

@@ -113,8 +113,8 @@
     var groups = data.children || [];
     if (!groups.length) {
       content.appendChild(K.el('div', { class: 'empty' }, [
-        K.el('h3', { text: 'ما كايناش ترتيب' }),
-        K.el('p', { text: 'هاد المنافسة ما عندهاش جدول ترتيب متوفر دابا.' })
+        K.el('h3', { text: 'لا يوجد ترتيب' }),
+        K.el('p', { text: 'لا يتوفر جدول ترتيب لهذه المنافسة حالياً.' })
       ]));
       return;
     }
@@ -141,8 +141,8 @@
     }).catch(function () {
       content.innerHTML = '';
       content.appendChild(K.el('div', { class: 'empty' }, [
-        K.el('h3', { text: 'ما قدرناش نجيبو الترتيب' }),
-        K.el('p', { text: 'يمكن هاد المنافسة ما عندهاش ترتيب محفوظ، ولا كاين مشكل في الشبكة.' })
+        K.el('h3', { text: 'تعذّر جلب الترتيب' }),
+        K.el('p', { text: 'قد لا يتوفر ترتيب لهذه المنافسة أو أن هناك مشكلة في الشبكة.' })
       ]));
     });
   }

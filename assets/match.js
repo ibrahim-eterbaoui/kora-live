@@ -102,8 +102,8 @@
     var panel = K.el('div', { class: 'panel' });
     if (!events.length) {
       panel.appendChild(K.el('div', { class: 'empty', style: 'border:0;background:transparent' }, [
-        K.el('h3', { text: 'ما كايناش أحداث مسجلة' }),
-        K.el('p', { text: 'المزوّد ما عندوش أحداث مفصلة لهذا الماتش (أهداف، بطاقات).' })
+        K.el('h3', { text: 'لا توجد أحداث مسجلة' }),
+        K.el('p', { text: 'لا يوفّر مزوّد البيانات أحداثاً مفصّلة لهذه المباراة (أهداف، بطاقات).' })
       ]));
       return panel;
     }
@@ -149,8 +149,8 @@
     var panel = K.el('div', { class: 'panel' });
     if (teams.length < 2) {
       panel.appendChild(K.el('div', { class: 'empty', style: 'border:0;background:transparent' }, [
-        K.el('h3', { text: 'ما كايناش إحصائيات' }),
-        K.el('p', { text: 'المزوّد ما عندوش إحصائيات لهذا الماتش.' })
+        K.el('h3', { text: 'لا توجد إحصائيات' }),
+        K.el('p', { text: 'لا يوفّر مزوّد البيانات إحصائيات لهذه المباراة.' })
       ]));
       return panel;
     }
@@ -185,8 +185,8 @@
     var panel = K.el('div', { class: 'panel' });
     if (!rosters.length) {
       panel.appendChild(K.el('div', { class: 'empty', style: 'border:0;background:transparent' }, [
-        K.el('h3', { text: 'ما كايناش تشكيلة' }),
-        K.el('p', { text: 'المزوّد ما نشرش التشكيلة لهذا الماتش.' })
+        K.el('h3', { text: 'لا توجد تشكيلة' }),
+        K.el('p', { text: 'لم ينشر مزوّد البيانات تشكيلة هذه المباراة.' })
       ]));
       return panel;
     }
@@ -215,8 +215,8 @@
     root.innerHTML = '';
     if (!d) {
       root.appendChild(K.el('div', { class: 'empty' }, [
-        K.el('h3', { text: state.error ? 'ما قدرناش نجيبو الماتش' : 'كنجيبو الماتش…' }),
-        K.el('p', { text: state.error || 'شوية وصبر.' })
+        K.el('h3', { text: state.error ? 'تعذّر جلب المباراة' : 'جارٍ جلب المباراة…' }),
+        K.el('p', { text: state.error || 'يرجى الانتظار قليلاً.' })
       ]));
       return;
     }
@@ -243,7 +243,7 @@
 
   function load() {
     if (!league || !eventId) {
-      state.error = 'الرابط ناقص. رجع للصفحة الرئيسية واختار ماتش.';
+      state.error = 'الرابط غير مكتمل. ارجع إلى الصفحة الرئيسية واختر مباراة.';
       render();
       return Promise.resolve();
     }
@@ -254,7 +254,7 @@
       state.error = '';
       render();
     }).catch(function () {
-      if (!state.data) { state.error = 'يمكن الماتش ماشي موجود ولا الشبكة ضعيفة.'; render(); }
+      if (!state.data) { state.error = 'قد تكون المباراة غير متوفرة أو الشبكة ضعيفة.'; render(); }
     });
   }
 

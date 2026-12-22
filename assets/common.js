@@ -124,13 +124,13 @@
     } else {
       if (/POSTPON/i.test(type.name)) label = 'مؤجلة';
       else if (/CANCEL/i.test(type.name)) label = 'ملغاة';
-      else if (/DELAY/i.test(type.name)) label = 'مؤخرة';
+      else if (/DELAY/i.test(type.name)) label = 'متأخرة';
       else label = 'لم تبدأ';
     }
     return { state: state, type: type, short: short, label: label, minute: minute, live: !!LIVE_STATES[state] };
   }
 
-  /* مباراة "جارية" لازم تكون بدات قريب، باش ما نعرضوش ماتشات قديمة عالقة فحالة مباشر */
+  /* لا تُعد المباراة جارية إلا إذا بدأت حديثاً، حتى لا تُعرض مباريات قديمة عالقة في حالة "مباشر" */
   function statusForComp(comp, dateIso) {
     var st = statusOf(comp);
     if (st.live && dateIso) {
