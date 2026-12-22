@@ -97,7 +97,9 @@
         K.el('td', { text: statOf(e, 'losses') }),
         K.el('td', { class: 'gf', text: statOf(e, 'pointsFor') }),
         K.el('td', { class: 'ga', text: statOf(e, 'pointsAgainst') }),
-        K.el('td', { class: 'diff', text: diff !== '' && +diff > 0 ? '+' + diff : diff }),
+        K.el('td', { class: 'diff' }, [
+          K.el('span', { dir: 'ltr', style: 'unicode-bidi:isolate;display:inline-block', text: diff !== '' && +diff > 0 ? '+' + diff : diff })
+        ]),
         K.el('td', { class: 'pts', text: statOf(e, 'points') })
       ]));
     });
