@@ -169,7 +169,8 @@
 
   function eventDate(ev) {
     var c = (ev.competitions || [])[0] || {};
-    return new Date(c.startDate || c.date || ev.date);
+    /* __date: الموعد الذي أكده المصدر الثاني للتحقق */
+    return new Date(ev.__date || c.startDate || c.date || ev.date);
   }
 
   /* ---------- تخزين مؤقت ---------- */
@@ -182,6 +183,123 @@
   }
   function storeSet(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ممتلئ أو محظور */ }
+  }
+
+  /* ---------- التحقق من مواعيد المباريات القادمة بمصدر ثانٍ ----------
+     مصدر البيانات الأساسي قد يحفظ مواعيد مبدئية للجولات القادمة (كل مباريات
+     الجولة في نفس التوقيت) ولا يحدّثها بعد أن يعلن المنظم التوقيت النهائي.
+     نتحقق هنا من تقويم ESPN (نفس مزوّد البيانات الأصلي) ونستعمل تاريخه عند
+     وجود المباراة، ونعلّم المباريات التي لم يؤكدها بـ"الموعد مؤقت". */
+  var VERIFY_API = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=';
+  var VERIFY_TTL = 45 * 60 * 1000;   /* صلاحية كاش التحقق */
+  var VERIFY_DAYS = 9;               /* أيام التحقق القادمة */
+
+  function leagueIdOf(ev) {
+    var m = String((ev && ev.uid) || '').match(/l:(\d+)/);
+    if (m) return m[1];
+    var c = (ev && ev.competitions && ev.competitions[0]) || {};
+    m = String(c.uid || '').match(/l:(\d+)/);
+    return m ? m[1] : '';
+  }
+
+  function ymd(d) { return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+
+  /* جلب تقويم يوم واحد من المصدر الثاني، مخزَّن في المتصفح */
+  function espnDay(key) {
+    var cacheKey = 'kora:espn:' + key;
+    var rec = storeGet(cacheKey);
+    if (rec && rec.t && rec.e && Date.now() - rec.t < VERIFY_TTL) return Promise.resolve(rec.e);
+    return getJSON(VERIFY_API + key, 15000).then(function (d) {
+      var map = {};
+      var list = (d && d.events) || [];
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i];
+        var c = (e.competitions || [])[0] || {};
+        var date = c.date || c.startDate || e.date;
+        if (e.id && date) map[e.id] = { d: date, l: leagueIdOf(e) };
+      }
+      storeSet(cacheKey, { t: Date.now(), e: map });
+      return map;
+    }).catch(function () { return null; });
+  }
+
+  function isPre(ev) {
+    var c = (ev.competitions || [])[0] || {};
+    return statusOf(c).state === 'pre';
+  }
+
+  /* events: مصفوفة أحداث بصيغة المزوّد. opts.span: أيام حول تاريخ كل مباراة،
+     opts.window: التحقق من الأيام القادمة كلها بدل تواريخ المباريات فقط. */
+  function verifyEvents(events, opts) {
+    opts = opts || {};
+    var keys = {};
+    var list = events || [];
+    if (opts.window) {
+      var today = new Date();
+      for (var i = 0; i <= (opts.window || VERIFY_DAYS); i++) keys[ymd(addDays(today, i))] = 1;
+    } else {
+      var span = opts.span || 0;
+      for (var j = 0; j < list.length; j++) {
+        if (!isPre(list[j])) continue;
+        var d0 = eventDate(list[j]);
+        for (var k = -span; k <= span; k++) keys[ymd(addDays(d0, k))] = 1;
+      }
+    }
+    var all = Object.keys(keys);
+    if (!all.length) return Promise.resolve({ corrected: 0, flagged: 0 });
+
+    var done = {};
+    var chain = Promise.resolve();
+    all.forEach(function (key) {
+      chain = chain.then(function () {
+        return espnDay(key).then(function (m) { done[key] = m; });
+      });
+    });
+
+    return chain.then(function () {
+      var index = {}, covered = {}, got = 0;
+      Object.keys(done).forEach(function (key) {
+        var m = done[key];
+        if (!m) return;
+        got++;
+        Object.keys(m).forEach(function (id) {
+          index[id] = m[id];
+          if (m[id].l) covered[m[id].l] = 1;
+        });
+      });
+
+      /* عدّ المباريات في كل (منافسة، يوم) وبأي توقيت: جولة كل مبارياتها في
+         نفس الدقيقة تماماً مؤشر على موعد مبدئي لم يُحدَّث */
+      var slots = {};
+      for (var i = 0; i < list.length; i++) {
+        if (!isPre(list[i])) continue;
+        var k = leagueIdOf(list[i]) + '|' + ymd(eventDate(list[i])) + '|' + eventDate(list[i]).toISOString();
+        slots[k] = (slots[k] || 0) + 1;
+      }
+
+      var corrected = 0, flagged = 0;
+      for (var j = 0; j < list.length; j++) {
+        var ev = list[j];
+        if (!isPre(ev)) continue;
+        var hit = index[ev.id];
+        if (hit) {
+          var before = eventDate(ev).getTime();
+          ev.__date = hit.d;
+          ev.__prov = false;
+          if (new Date(hit.d).getTime() !== before) corrected++;
+          continue;
+        }
+        var lg = leagueIdOf(ev);
+        var slotKey = lg + '|' + ymd(eventDate(ev)) + '|' + eventDate(ev).toISOString();
+        var sameSlot = slots[slotKey] >= 3;   /* كل الجولة في نفس الدقيقة */
+        if (covered[lg] || sameSlot) {
+          ev.__prov = true;
+          flagged++;
+        }
+      }
+      return { corrected: corrected, flagged: flagged, unavailable: got === 0 };
+    });
   }
 
   /* ---------- بناء العناصر ---------- */
@@ -241,6 +359,7 @@
     isLive: isLive,
     competitors: competitors,
     eventDate: eventDate,
+    verifyEvents: verifyEvents,
     storeGet: storeGet,
     storeSet: storeSet,
     el: el,

@@ -12,7 +12,8 @@
     fetchedAt: {},   /* slug -> ms */
     leagues: [],
     updatedAt: 0,
-    ready: false
+    ready: false,
+    verifyNote: false   /* تعذّر التحقق من المواعيد مع المصدر الثاني */
   };
 
   var content = document.getElementById('content');
@@ -88,6 +89,12 @@
     return K.statusFor(item.ev);
   }
 
+  /* مباريات لم تبدأ بعد: نتحقق من مواعيدها مع مصدر ثانٍ */
+  function preEvents() {
+    return allEvents().filter(function (it) { return statusOfItem(it).state === 'pre'; })
+      .map(function (it) { return it.ev; });
+  }
+
   /* ---------------- الرسم ---------------- */
   function matchRow(item, opts) {
     var ev = item.ev;
@@ -113,13 +120,22 @@
     }
 
     var showScore = st.live || st.state === 'post' || st.stale;
-    var timeCell = K.el('div', { class: 'match-time' }, [
+    var cellKids = [
       K.el('span', { class: 'st' }, [
         st.live ? K.el('i', { class: 'live-dot' }) : null,
         document.createTextNode(timeTop || '—')
       ]),
       timeSub ? K.el('span', { text: timeSub }) : null
-    ]);
+    ];
+    /* الموعد لم يؤكده المصدر الثاني بعد */
+    if (!st.live && st.state === 'pre' && ev.__prov) {
+      cellKids.push(K.el('span', {
+        class: 'prov',
+        title: 'الموعد مؤقت: لم يؤكده المصدر بعد وقد يتغير',
+        text: 'مؤقت'
+      }));
+    }
+    var timeCell = K.el('div', { class: 'match-time' }, cellKids);
 
     function teamRow(team, name, score, isLoser) {
       return K.el('div', { class: 'team' + (isLoser ? ' loser' : '') }, [
@@ -242,6 +258,10 @@
     var frag = document.createDocumentFragment();
     var tab = state.tab;
 
+    if (state.verifyNote) {
+      frag.appendChild(K.el('div', { class: 'prov-note', text: 'تعذّر التحقق من مواعيد المباريات القادمة الآن. المواعيد معروضة كما وردت من مزوّد البيانات وقد تتغير.' }));
+    }
+
     if (tab === 'live') {
       titleEl.textContent = 'مباشر الآن';
       if (live.length) {
@@ -333,6 +353,10 @@
       });
     }).then(function () {
       if (refreshBtn) refreshBtn.classList.remove('spin');
+      return K.verifyEvents(preEvents(), { window: 9 }).then(function (r) {
+        state.verifyNote = !!(r && r.unavailable);
+      }, function () { state.verifyNote = false; });
+    }).then(function () {
       state.updatedAt = Date.now();
       render();
     });

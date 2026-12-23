@@ -8,7 +8,7 @@
   var root = document.getElementById('match');
   var refreshBtn = document.getElementById('refresh');
 
-  var state = { data: null, tab: 'events', loadedAt: 0, error: '' };
+  var state = { data: null, tab: 'events', loadedAt: 0, error: '', verify: null };
 
   var STAT_LABELS = {
     possessionPct: 'الاستحواذ',
@@ -64,7 +64,8 @@
     var st = K.statusForComp(comp, comp.startDate || comp.date);
     var s = sides(comp);
     var leagueAr = (d.header && d.header.league && d.header.league.slug) ? K.leagueName(d.header.league.slug) : K.leagueName(league);
-    var date = new Date(comp.startDate || comp.date);
+    /* الموعد المؤكد من المصدر الثاني إن وُجد */
+    var date = new Date((state.verify && state.verify.__date) || comp.startDate || comp.date);
     var venue = (comp.venue && comp.venue.fullName) || '';
 
     var scoreTxt = st.state === 'pre' ? K.fmtTime(date) : ((s.home && s.home.score) || '0') + ' - ' + ((s.away && s.away.score) || '0');
@@ -87,6 +88,9 @@
         K.el('div', { class: 'score-side' }, [K.logoFor(s.away), K.el('div', { class: 'nm', dir: 'auto', text: nameOf(s.away) })])
       ])
     ]);
+    if (st.state === 'pre' && state.verify && state.verify.__prov) {
+      card.appendChild(K.el('div', { class: 'prov-note', text: 'الموعد مؤقت: لم يؤكده المصدر بعد، وقد يتغير حسب قرار البث أو تأجيل المباراة.' }));
+    }
     return card;
   }
 
@@ -252,7 +256,11 @@
       state.data = d;
       state.loadedAt = Date.now();
       state.error = '';
+      var c = headerComp(d);
+      state.verify = { id: c.id || eventId, uid: c.uid || '', competitions: [c] };
       render();
+      /* تحقق من الموعد مع المصدر الثاني (أيام حول التاريخ المعلن) */
+      return K.verifyEvents([state.verify], { span: 1 }).then(render, function () {});
     }).catch(function () {
       if (!state.data) { state.error = 'قد تكون المباراة غير متوفرة أو الشبكة ضعيفة.'; render(); }
     });
