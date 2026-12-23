@@ -61,7 +61,7 @@
   /* ---------------- الرسم ---------------- */
   function renderScore(d) {
     var comp = headerComp(d);
-    var st = K.statusForComp(comp, comp.startDate || comp.date);
+    var st = K.statusForComp(comp, (state.verify && state.verify.__date) || comp.startDate || comp.date);
     var s = sides(comp);
     var leagueAr = (d.header && d.header.league && d.header.league.slug) ? K.leagueName(d.header.league.slug) : K.leagueName(league);
     /* الموعد المؤكد من المصدر الثاني إن وُجد */

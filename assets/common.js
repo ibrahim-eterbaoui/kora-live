@@ -147,7 +147,8 @@
 
   function statusFor(ev) {
     var c = ((ev.competitions || [])[0]) || {};
-    return statusForComp(c, c.startDate || c.date || ev.date);
+    /* نستعمل الموعد المؤكد إن وُجد، حتى لا تُعتبر مباراة مؤجلة "متوقفة" */
+    return statusForComp(c, ev.__date || c.startDate || c.date || ev.date);
   }
 
   function isLive(ev) {
