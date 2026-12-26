@@ -13,6 +13,7 @@
     leagues: [],
     updatedAt: 0,
     ready: false,
+    verified: false,    /* تم التحقق من المواعيد قبل أول رسم */
     verifyNote: false   /* تعذّر التحقق من المواعيد مع المصدر الثاني */
   };
 
@@ -22,8 +23,7 @@
   var titleEl = document.getElementById('viewTitle');
   var refreshBtn = document.getElementById('refresh');
 
-  function pad(n) { return n < 10 ? '0' + n : '' + n; }
-  function dstr(d) { return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
+  function dstr(d) { return K.dayKey(d).replace(/-/g, ''); }
 
   function hasLive(slug) {
     var list = state.events[slug] || [];
@@ -241,6 +241,9 @@
   }
 
   function render() {
+    /* لا نرسم قبل اكتمال التحقق من المواعيد: المواعيد المبدئية من المزوّد قد
+       تكون ليوم آخر، فرسمها ثم تصحيحها يجعل القائمة تتغيّر أمام الزائر */
+    if (!state.verified) return;
     var all = allEvents();
     var live = all.filter(function (it) { return statusOfItem(it).live; });
     var today = all.filter(function (it) { return offsetOf(it) === 0; });
@@ -345,18 +348,25 @@
 
   function refreshAll(force) {
     if (refreshBtn) refreshBtn.classList.add('spin');
-    return pool(state.leagues, 6, function (lg) {
-      return loadOne(lg.slug, force).then(function () {
-        state.updatedAt = Date.now();
-        state.ready = true;
-        scheduleRender();
-      });
-    }).then(function () {
+    /* نبدأ التحقق من الأيام القريبة بالتوازي مع تحميل الدوريات */
+    var warm = state.verified ? Promise.resolve() : K.verifyEvents([], { window: 2 })
+      .catch(function () { return null; });
+    return Promise.all([
+      pool(state.leagues, 6, function (lg) {
+        return loadOne(lg.slug, force).then(function () {
+          state.updatedAt = Date.now();
+          state.ready = true;
+          scheduleRender();
+        });
+      }),
+      warm
+    ]).then(function () {
       if (refreshBtn) refreshBtn.classList.remove('spin');
-      return K.verifyEvents(preEvents(), { window: 9 }).then(function (r) {
+      return K.verifyEvents(preEvents(), { span: 1 }).then(function (r) {
         state.verifyNote = !!(r && r.unavailable);
       }, function () { state.verifyNote = false; });
     }).then(function () {
+      state.verified = true;
       state.updatedAt = Date.now();
       render();
     });

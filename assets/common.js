@@ -55,10 +55,21 @@
     return { slug: slug, ar: slug, en: slug, prio: 99 };
   }
 
-  /* ---------- الوقت والتاريخ (بتوقيت الزائر) ---------- */
+  /* ---------- الوقت والتاريخ ----------
+     الوعد المكتوب في تذييل الصفحة ووصفها: "الأوقات معروضة بتوقيت جهازك".
+     لذلك نحدّد منطقة الزائر مرة واحدة ونستعملها في العرض (Intl) وفي تجميع
+     المباريات حسب اليوم (dayKey) معاً، حتى لا يقع تاريخ في يوم والوقت المعروض
+     في يوم آخر. لو تعذّر الحصول عليها نرجع إلى توقيت الجهاز الافتراضي. */
+  var TZ = (function () {
+    try { return new Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; }
+  })();
+
   function makeFmt(opts) {
-    try { return new Intl.DateTimeFormat('ar-u-nu-latn', opts); } catch (e) {}
-    try { return new Intl.DateTimeFormat('ar', opts); } catch (e) {}
+    var o = {}, k;
+    for (k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+    if (TZ) o.timeZone = TZ;
+    try { return new Intl.DateTimeFormat('ar-u-nu-latn', o); } catch (e) {}
+    try { return new Intl.DateTimeFormat('ar', o); } catch (e) {}
     return null;
   }
   function safeFmt(fmt, d, fallback) {
@@ -69,20 +80,46 @@
   var dayFmt = makeFmt({ weekday: 'long', day: 'numeric', month: 'long' });
   var shortDayFmt = makeFmt({ day: 'numeric', month: 'long' });
   var weekdayFmt = makeFmt({ weekday: 'long' });
+  /* أرقام لاتينية دائماً: مفتاح اليوم يُبنى منها */
+  var partsFmt = (function () {
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: TZ || undefined, year: 'numeric', month: '2-digit', day: '2-digit'
+      });
+    } catch (e) { return null; }
+  })();
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
-  function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+  /* يوم المباراة في منطقة الزائر نفسها التي نعرض بها الوقت */
+  function dayKey(d) {
+    if (partsFmt && partsFmt.formatToParts) {
+      try {
+        var p = {}, i, list = partsFmt.formatToParts(d);
+        for (i = 0; i < list.length; i++) p[list[i].type] = list[i].value;
+        if (p.year && p.month && p.day) return p.year + '-' + p.month + '-' + p.day;
+      } catch (e) { /* نرجع للحساب المحلي */ }
+    }
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
   function fmtTime(iso) { return safeFmt(timeFmt, new Date(iso), ''); }
   function fmtDay(d) { return safeFmt(dayFmt, d, ''); }
   function fmtShortDay(d) { return safeFmt(shortDayFmt, d, ''); }
   function fmtWeekday(d) { return safeFmt(weekdayFmt, d, ''); }
 
-  function dayOffset(key) {
-    var now = new Date();
-    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  /* تاريخ تقويمي لمفتاح يوم: منتصف نهار UTC حتى يُقرأ في أي منطقة كما هو */
+  function dateOfKey(key) {
     var parts = key.split('-');
-    var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
-    return Math.round((d - today) / 86400000);
+    return new Date(Date.UTC(+parts[0], +parts[1] - 1, +parts[2], 12));
+  }
+  function keyNumber(key) {
+    var parts = key.split('-');
+    return Date.UTC(+parts[0], +parts[1] - 1, +parts[2]);
+  }
+
+  function dayOffset(key) {
+    return Math.round((keyNumber(key) - keyNumber(dayKey(new Date()))) / 86400000);
   }
 
   function dayLabel(key) {
@@ -90,13 +127,11 @@
     if (off === 0) return 'اليوم';
     if (off === 1) return 'غداً';
     if (off === -1) return 'أمس';
-    var parts = key.split('-');
-    return fmtWeekday(new Date(+parts[0], +parts[1] - 1, +parts[2]));
+    return fmtWeekday(dateOfKey(key));
   }
 
   function dayDate(key) {
-    var parts = key.split('-');
-    return fmtShortDay(new Date(+parts[0], +parts[1] - 1, +parts[2]));
+    return fmtShortDay(dateOfKey(key));
   }
 
   /* ---------- حالة المباراة ---------- */
@@ -203,10 +238,19 @@
     return m ? m[1] : '';
   }
 
-  function ymd(d) { return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
-  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  /* مفتاح اليوم بصيغة YYYYMMDD في منطقة الزائر، نفس منطقة التجميع */
+  function ymd(d) { return dayKey(d).replace(/-/g, ''); }
+  /* إضافة أيام إلى مفتاح يوم بحساب تقويمي صرف، بلا تأثير التوقيت الصيفي */
+  function addDayKey(key, n) {
+    var p = key.split('-');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]) + n * 86400000);
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
+  }
 
-  /* جلب تقويم يوم واحد من المصدر الثاني، مخزَّن في المتصفح */
+  /* جلب تقويم يوم واحد من المصدر الثاني، مخزَّن في المتصفح.
+     ملاحظة: تقويم ESPN يقسّم الأيام بتوقيت الساحل الشرقي الأمريكي، لا بتوقيت
+     الزائر، لذلك قد يقع لقاء الساعة ٠٠:٣٠ UTC في يوم ESPN السابق. نغطي ذلك
+     بسؤال يوم إضافي قبل كل يوم مطلوب (انظر verifyEvents). */
   function espnDay(key) {
     var cacheKey = 'kora:espn:' + key;
     var rec = storeGet(cacheKey);
@@ -222,7 +266,11 @@
       }
       storeSet(cacheKey, { t: Date.now(), e: map });
       return map;
-    }).catch(function () { return null; });
+    }).catch(function () {
+      /* فشل الطلب: نستعمل آخر نسخة معروفة بدل إظهار المواعيد المبدئية */
+      if (rec && rec.e) return rec.e;
+      return null;
+    });
   }
 
   function isPre(ev) {
@@ -237,26 +285,25 @@
     var keys = {};
     var list = events || [];
     if (opts.window) {
-      var today = new Date();
-      for (var i = 0; i <= (opts.window || VERIFY_DAYS); i++) keys[ymd(addDays(today, i))] = 1;
+      var todayKey = dayKey(new Date());
+      /* يوم للخلف لتغطية تقسيم ESPN بتوقيت الساحل الشرقي */
+      for (var i = -1; i <= (opts.window || VERIFY_DAYS); i++) keys[addDayKey(todayKey, i)] = 1;
     } else {
       var span = opts.span || 0;
       for (var j = 0; j < list.length; j++) {
         if (!isPre(list[j])) continue;
-        var d0 = eventDate(list[j]);
-        for (var k = -span; k <= span; k++) keys[ymd(addDays(d0, k))] = 1;
+        var d0 = dayKey(eventDate(list[j]));
+        for (var k = -span; k <= span; k++) keys[addDayKey(d0, k)] = 1;
       }
     }
     var all = Object.keys(keys);
     if (!all.length) return Promise.resolve({ corrected: 0, flagged: 0 });
 
     var done = {};
-    var chain = Promise.resolve();
-    all.forEach(function (key) {
-      chain = chain.then(function () {
-        return espnDay(key).then(function (m) { done[key] = m; });
-      });
-    });
+    /* بالتوازي: الطلبات المتسلسلة كانت تجعل التصحيح يتأخر ثوانيَ بعد أول رسم */
+    var chain = Promise.all(all.map(function (key) {
+      return espnDay(key).then(function (m) { done[key] = m; }, function () { done[key] = null; });
+    }));
 
     return chain.then(function () {
       var index = {}, covered = {}, got = 0;
