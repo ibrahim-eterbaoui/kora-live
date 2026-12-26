@@ -41,7 +41,19 @@
     var to = new Date(now.getFullYear(), now.getMonth(), now.getDate() + WINDOW_FWD);
     var url = K.API + '/get/soccer/' + encodeURIComponent(slug) + '/fixtures?from=' + dstr(from) + '&to=' + dstr(to) + '&limit=200';
     return K.getJSON(url, 15000).then(function (d) {
-      state.events[slug] = (d && d.events) || [];
+      var list = (d && d.events) || [];
+      /* نحافظ على المواعيد التي أكّدها المصدر الثاني: التحديث الدوري للمباريات
+         الجارية يعيد بيانات المزوّد المبدئية، وبدون هذا يعود اللقاء إلى يومه
+         وتوقيته المبدئيين فتتغيّر قائمة اليوم من جديد */
+      var known = {};
+      (state.events[slug] || []).forEach(function (e) {
+        if (e && e.__date) known[e.id] = { d: e.__date, p: e.__prov };
+      });
+      for (var i = 0; i < list.length; i++) {
+        var k = known[list[i].id];
+        if (k) { list[i].__date = k.d; list[i].__prov = k.p; }
+      }
+      state.events[slug] = list;
       state.fetchedAt[slug] = Date.now();
     }).catch(function () {
       /* نحتفظ بالنسخة القديمة عند فشل الشبكة */
